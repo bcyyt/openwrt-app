@@ -15,7 +15,7 @@ define Package/luci-app-zte-wifi
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
   TITLE:=ZTE Mesh wireless collection and provisioning (zte-wifi)
-  DEPENDS:=+python3-light +python3-urllib +python3-socket
+  DEPENDS:=+python3-light +python3-urllib
   PKGARCH:=all
 endef
 

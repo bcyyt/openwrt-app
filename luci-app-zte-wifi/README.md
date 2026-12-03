@@ -11,3 +11,5 @@
 - 密码 AES-256+RSA 与官方前端同款加密；仅用官方 JS 出现过的写端点
 
 依赖：python3-light / python3-urllib / python3-socket（包 DEPENDS 自动拉）
+
+- v5.4: 自动备份最多保留最近 5 个（新建备份与列表时自动清理）

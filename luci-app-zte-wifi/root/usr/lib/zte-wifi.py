@@ -1191,6 +1191,24 @@ def _xml_backup_node(x):
     return x
 
 
+BACKUP_KEEP = 5              # 自动备份最多保留最近 N 个
+
+
+def prune_backups():
+    """只保留最近 BACKUP_KEEP 个备份, 返回被删除的文件列表"""
+    import glob
+    fs = sorted(glob.glob('/tmp/zte-wifi-backup-*.json'),
+                key=os.path.getmtime, reverse=True)
+    removed = []
+    for f in fs[BACKUP_KEEP:]:
+        try:
+            os.remove(f)
+            removed.append(f)
+        except OSError:
+            pass
+    return removed
+
+
 def cli_ui_info(args):
     """LuCI 下发面板一次性数据: 当前配置 + 各频段信道表(JSON)"""
     conf = load_conf()
@@ -1372,6 +1390,8 @@ def cli_set(args):
         json.dump(backup, f, ensure_ascii=False, indent=1)
     os.chmod(bk, 0o600)
     print('✓ 已备份 → %s' % bk)
+    for old in prune_backups():
+        print('  清理旧备份: %s' % old)
     # ---- 发送 ----
     for tag, p, vt in plan:
         if tag == 'wifi_advancedssid_data':
@@ -1524,13 +1544,15 @@ def cli_main():
         a.rollback = argv[1] if len(argv) > 1 else ''
         return cli_rollback(a)
     if cmd == '--list-backups':
+        prune_backups()
         import glob
         fs = sorted(glob.glob('/tmp/zte-wifi-backup-*.json'),
                     key=os.path.getmtime, reverse=True)
         if not fs:
             print('（/tmp 下暂无备份文件）')
             return 0
-        for f in fs[:20]:
+        print('（自动备份最多保留最近 %d 个）' % BACKUP_KEEP)
+        for f in fs[:BACKUP_KEEP]:
             print(f)
         return 0
     if cmd == '--set-selftest':
